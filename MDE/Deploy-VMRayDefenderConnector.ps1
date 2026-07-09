@@ -112,7 +112,7 @@ param(
   [string]$FlexTemplateUri            = "https://raw.githubusercontent.com/vmray/ms-defender-azure/refs/heads/main/FunctionApp/FlexConsumptionPlan/azuredeploy.json",
   [string]$PremiumTemplateUri         = "https://raw.githubusercontent.com/vmray/ms-defender-azure/refs/heads/main/FunctionApp/PremiumPlan/azuredeploy.json",
   [string]$LogicConsumptionTemplateUri= "https://raw.githubusercontent.com/vmray/ms-defender-azure/refs/heads/main/LogicApp/azuredeploy1.json",
-  [string]$LogicStandardTemplateUri   = "https://raw.githubusercontent.com/akashsingh-crest/akashvmray/refs/heads/main/premiumazuredeploy.json",
+  [string]$LogicStandardTemplateUri   = "https://raw.githubusercontent.com/vmray/ms-defender-azure/refs/heads/main/LogicApp/premiumazuredeploy.json",
 
   # Local template overrides (take precedence over the URIs above)
   [string]$FunctionTemplateFile,
