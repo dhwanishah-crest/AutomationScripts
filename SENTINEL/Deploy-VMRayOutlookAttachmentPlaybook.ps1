@@ -470,8 +470,35 @@ if ($SkipPlaybook.IsPresent) {
 } else {
   Write-Phase "2" "Deploy VMRay-Sandbox_Outlook_Attachment Playbook"
 
-  if (-not $PlaybookNameWasPassed) {
-    $PlaybookName = Read-Text -Prompt "Playbook (Logic App) name" -Default $PlaybookName
+  # Loop until we have a playbook name the operator is happy to deploy. Unlike an App
+  # Registration, a Logic App is a single resource keyed by name+RG, so a name clash
+  # OVERWRITES the existing playbook (its workflow definition is replaced and it is
+  # reset to Disabled - wiping manual edits like the recipient address). Warn first and
+  # let the operator overwrite or pick a different name. A name passed via -PlaybookName
+  # is checked once but not re-prompted (non-interactive use).
+  while ($true) {
+    if (-not $PlaybookName) {
+      $PlaybookName = Read-Text -Prompt "Playbook (Logic App) name" -Default "VMRay-Sandbox_Outlook_Attachment"
+    }
+
+    $existingPlaybook = Get-AzResource -ResourceGroupName $ResourceGroup -ResourceType "Microsoft.Logic/workflows" `
+                          -Name $PlaybookName -ErrorAction SilentlyContinue
+    if (-not $existingPlaybook) { break }
+
+    Write-Host ""
+    Write-Host "  WARNING: a Logic App named '$PlaybookName' already exists in resource group '$ResourceGroup'." -ForegroundColor Yellow
+    Write-Host "  Deploying will OVERWRITE it: its workflow definition is replaced and it is reset to Disabled" -ForegroundColor Yellow
+    Write-Host "  (any manual edits, e.g. the email recipient, are lost)." -ForegroundColor Yellow
+
+    if ($PlaybookNameWasPassed) {
+      # Name came from a parameter - don't silently loop forever in a non-interactive run.
+      if (Confirm-Action "Overwrite the existing '$PlaybookName' playbook?" -Default $false) { break }
+      throw "Aborted: playbook '$PlaybookName' already exists and overwrite was declined. Re-run with a different -PlaybookName."
+    }
+
+    if (Confirm-Action "Overwrite the existing '$PlaybookName' playbook?" -Default $false) { break }
+    Write-Host "  Please enter a different name for the playbook." -ForegroundColor Yellow
+    $PlaybookName = $null
   }
 
   Write-Host ""
